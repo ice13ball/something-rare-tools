@@ -51,9 +51,11 @@ const blank = (c: RawCell): boolean => c === null || (typeof c === 'string' && c
 function cellText(c: RawCell, file: ParsedFile, sheet: RawSheet, i: number, plain: boolean): string {
   if (c === null) return '';
   if (typeof c === 'string') return c;
-  if (sheet.dateFormatted?.[i] === true && !plain) {
+  if ((sheet.dateFormatted?.[i] === true || sheet.timeAll?.[i] === true) && !plain) {
     try {
-      return excelSerialToDate(c, file.date1904).iso;
+      const iso = excelSerialToDate(c, file.date1904).iso;
+      // a column of times only is written as the time of day, as the term columns of /convert do
+      return sheet.timeAll?.[i] === true ? (iso.split('T')[1] ?? iso) : iso;
     } catch {
       return String(c);
     }
