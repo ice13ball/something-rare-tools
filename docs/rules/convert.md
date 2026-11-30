@@ -7,7 +7,7 @@ Regenerate with `UPDATE_RULES_DOC=1 npx vitest run test/rules/rules-docs-per-too
 
 The list is the rules the tool can raise, found by a static scan of its code, so a few may never fire in practice. Severity is error, warning or info. Every number a rule compares against is listed with its source. Each rule has four short parts: what it checks, when it fires, an invented example, and what the person can do.
 
-213 rules.
+215 rules.
 
 ## IN-LAYOUT-UNSUPPORTED — The table is laid out in a way the tool cannot read as one header row and one row per sample, so it was not read
 
@@ -2752,3 +2752,27 @@ Severity: warning · Export policy: accept
 **Example.** A sheet has "habitat" and "dwc:habitat". The finding names both columns.
 
 **What you can do.** Delete or rename one of the columns in the file.
+
+## CONV-EMOF-EVENT-DIFFERS — A measurement row that names both an occurrenceID and an eventID names the same event as that occurrence
+
+Severity: warning · Export policy: accept
+
+**What it checks.** A measurement row that names both an occurrenceID and an eventID names the same event as that occurrence.
+
+**When it fires.** Fires once per sheet when an eMoF row names an occurrence whose event is another than the eventID of the row. The measurement is still attached to the named occurrence, because occurrenceID is the more specific key. The finding lists the lines.
+
+**Example.** Occurrence E1-o1 belongs to event E1; a measurement row says eventID E2 and occurrenceID E1-o1.
+
+**What you can do.** Correct the event or the occurrence in the sheet, or accept the warning when the occurrenceID is the right one.
+
+## CONV-EMOF-VALUE-NOT-NUMBER — A measurementValue that looks like a number is a number, as OBIS expects it (a decimal point, no thousands separators, no \< or \>)
+
+Severity: warning · Export policy: accept
+
+**What it checks.** A measurementValue that looks like a number is a number, as OBIS expects it (a decimal point, no thousands separators, no \< or \>).
+
+**When it fires.** Fires once per sheet when a measurementValue cell is text shaped like a number that the converter does not turn into one ("1,25" stored as text, "1.234,5", "\<0,5"). The value is written as given and never guessed. Plain words such as "present" are not number-shaped and raise nothing. The finding lists the lines and the first five values.
+
+**Example.** A value cell holds the text "\<0,5" in line 7. The finding names line 7 and "\<0,5".
+
+**What you can do.** Write the value as a number with a decimal point in the file, or accept the warning when the receiver takes the text.

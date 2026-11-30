@@ -738,4 +738,16 @@ export const DOCS: Readonly<Record<string, RuleDoc>> = {
     example: 'A sheet has "habitat" and "dwc:habitat". The finding names both columns.',
     action: 'Delete or rename one of the columns in the file.',
   },
+  'CONV-EMOF-EVENT-DIFFERS': {
+    checks: 'A measurement row that names both an occurrenceID and an eventID names the same event as that occurrence.',
+    fires: 'Fires once per sheet when an eMoF row names an occurrence whose event is another than the eventID of the row. The measurement is still attached to the named occurrence, because occurrenceID is the more specific key. The finding lists the lines.',
+    example: 'Occurrence E1-o1 belongs to event E1; a measurement row says eventID E2 and occurrenceID E1-o1.',
+    action: 'Correct the event or the occurrence in the sheet, or accept the warning when the occurrenceID is the right one.',
+  },
+  'CONV-EMOF-VALUE-NOT-NUMBER': {
+    checks: 'A measurementValue that looks like a number is a number, as OBIS expects it (a decimal point, no thousands separators, no < or >).',
+    fires: 'Fires once per sheet when a measurementValue cell is text shaped like a number that the converter does not turn into one ("1,25" stored as text, "1.234,5", "<0,5"). The value is written as given and never guessed. Plain words such as "present" are not number-shaped and raise nothing. The finding lists the lines and the first five values.',
+    example: 'A value cell holds the text "<0,5" in line 7. The finding names line 7 and "<0,5".',
+    action: 'Write the value as a number with a decimal point in the file, or accept the warning when the receiver takes the text.',
+  },
 };

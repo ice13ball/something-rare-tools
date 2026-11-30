@@ -12,6 +12,7 @@ import { FateLog, buildSheetLedger } from './ledger';
 import type { SheetLedger } from './ledger';
 import type { MofIntent, OccRec } from './model';
 import type { SampleSite } from './events';
+import { EmofSayings } from './emofCheck';
 
 const hasValueColumn = (sin: ConvertSheetInput): boolean => sin.mapping.columns.some((c) => c.role.kind === 'measurementValue');
 const BIOLOGY_OWN = new Set(['date', 'datetime', 'latitude', 'longitude', 'quantity']);
@@ -119,6 +120,7 @@ export function flatMeasurements(sin: ConvertSheetInput, occurrences: readonly O
   for (const o of occurrences) if (!ownAt.has(o.source.line)) ownAt.set(o.source.line, o);
   const out: MofIntent[] = [];
   const noType: number[] = [];
+  const says = new EmofSayings(sin.file.fileName, sin.sheet);
   for (const row of t.sheet.rows) {
     const value = t.valueCell(row);
     if (value === undefined) continue;
@@ -129,10 +131,12 @@ export function flatMeasurements(sin: ConvertSheetInput, occurrences: readonly O
     }
     const own = ownAt.get(row.line);
     if (own === undefined) continue;
+    says.value(row.line, row.cells[t.at.value], sin.file.decimalComma);
     const m = t.intent(row, { kind: 'occurrence', id: own.id }, type, value);
     fate.from(m, t.at.value);
     out.push(m);
   }
+  says.into(findings);
   if (noType.length > 0) findings.push(makeConvertFinding('CONV-EMOF-TYPE-EMPTY', { file: sin.file.fileName, sheet: sin.sheet, lines: noType, params: { count: noType.length } }));
   return out;
 }
@@ -145,6 +149,7 @@ function readOne(sin: ConvertSheetInput, ctx: EmofContext, occById: ReadonlyMap<
   const fate = new FateLog(sheet.rows.length);
   const written: MofIntent[] = [];
   const occurrenceList = [...occById.values()];
+  const says = new EmofSayings(file.fileName, sheet.name);
 
   for (const row of sheet.rows) {
     const value = valueCell(row);
@@ -162,7 +167,11 @@ function readOne(sin: ConvertSheetInput, ctx: EmofContext, occById: ReadonlyMap<
     const ev = cell(row, 'event');
     let target: MofIntent['target'] | undefined;
     if (occId !== undefined) {
-      if (occById.has(occId)) target = { kind: 'occurrence', id: occId };
+      const named = occById.get(occId);
+      if (named !== undefined) {
+        target = { kind: 'occurrence', id: occId };
+        if (ev !== undefined && (siteOf.get(ev)?.id ?? ev) !== named.eventId) says.eventDiffers(row.line);
+      }
     } else if (taxon !== undefined) {
       const site = ev === undefined ? undefined : siteOf.get(ev);
       if (site !== undefined) {
@@ -177,11 +186,13 @@ function readOne(sin: ConvertSheetInput, ctx: EmofContext, occById: ReadonlyMap<
       fate.row(row.line, 'measurement-no-target');
       continue;
     }
+    says.value(row.line, row.cells[at.value!], file.decimalComma);
     const intent = tools.intent(row, target, type, value);
     fate.from(intent, at.value!);
     written.push(intent);
   }
   ctx.measurements.push(...written);
+  says.into(ctx.findings);
   const read = (['type', 'unit', 'typeId', 'unitId', 'valueId', 'accuracy', 'method', 'remarks', 'event', 'occurrence', 'taxon'] as const).flatMap((f) => (at[f] === undefined ? [] : [at[f]!]));
   // a column with a meaning of its own (date, count, position ...) that an eMoF table does not carry is said, never dropped in silence
   const readSet = new Set([...read, at.value!]);

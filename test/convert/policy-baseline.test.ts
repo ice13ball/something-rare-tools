@@ -294,13 +294,15 @@ const BASELINE: Readonly<Record<string, 'block' | 'accept' | 'show'>> = {
   'CONV-DWC-TERM-REPLACES': 'show',
   'CONV-DWC-TERM-VOCAB': 'accept',
   'CONV-DWC-TERM-TWICE': 'accept',
+  'CONV-EMOF-EVENT-DIFFERS': 'accept',
+  'CONV-EMOF-VALUE-NOT-NUMBER': 'accept',
 };
 
 describe('the export policy of every rule', () => {
   it('every rule has the policy it had before the lists moved', () => {
     const now = Object.fromEntries(RULES.map((r) => [r.id, policyOf({ ruleId: r.id, severity: r.severity })]));
     expect(now).toEqual(BASELINE);
-    expect(Object.keys(BASELINE).length).toBe(279);
+    expect(Object.keys(BASELINE).length).toBe(281);
   });
 
   it('the field of each rule definition is its baseline policy', () => {

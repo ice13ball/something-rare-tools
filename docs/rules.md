@@ -286,3 +286,5 @@ Each row ends with an invisible anchor named after the rule id: the ⓘ explanat
 | CONV-DWC-TERM-REPLACES | info | show | B | — | —<a id="CONV-DWC-TERM-REPLACES"></a> |
 | CONV-DWC-TERM-VOCAB | warning | accept | B | — | —<a id="CONV-DWC-TERM-VOCAB"></a> |
 | CONV-DWC-TERM-TWICE | warning | accept | B | — | —<a id="CONV-DWC-TERM-TWICE"></a> |
+| CONV-EMOF-EVENT-DIFFERS | warning | accept | B | — | —<a id="CONV-EMOF-EVENT-DIFFERS"></a> |
+| CONV-EMOF-VALUE-NOT-NUMBER | warning | accept | B | — | —<a id="CONV-EMOF-VALUE-NOT-NUMBER"></a> |
