@@ -53,11 +53,13 @@ export function parseNumber(raw: RawCell, decimalComma: boolean): NumberResult {
     if (!Number.isFinite(raw)) return { status: 'non-numeric', token: String(raw) };
     return { status: 'ok', value: raw, decimals: countDecimals(String(raw)) };
   }
-  const token = raw.trim();
+  const trimmed = raw.trim();
+  // U+2212 MINUS SIGN as the LEADING sign only (before a digit or a separator); never in an exponent or inside the number
+  const token = /^\u2212(?=[\d.,])/.test(trimmed) ? '-' + trimmed.slice(1) : trimmed;
   if (NA_TOKENS.includes(token)) return { status: 'missing' };
   if (isNaVariant(token)) return { status: 'na-variant', token };
-  if (!(decimalComma ? COMMA_NUMBER : DOT_NUMBER).test(token)) return { status: 'non-numeric', token };
+  if (!(decimalComma ? COMMA_NUMBER : DOT_NUMBER).test(token)) return { status: 'non-numeric', token: trimmed };
   const value = Number(decimalComma ? token.replace(',', '.') : token);
-  if (!Number.isFinite(value)) return { status: 'non-numeric', token };
+  if (!Number.isFinite(value)) return { status: 'non-numeric', token: trimmed };
   return { status: 'ok', value, decimals: countDecimals(token) };
 }

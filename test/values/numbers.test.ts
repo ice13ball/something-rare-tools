@@ -87,4 +87,15 @@ describe('parseNumber', () => {
     expect(parseNumber(NaN, false).status).toBe('non-numeric');
     expect(parseNumber(Infinity, false).status).toBe('non-numeric');
   });
+
+  it('a leading U+2212 minus sign reads like an ASCII minus, nothing else is widened', () => {
+    expect(parseNumber('\u22122', false)).toEqual({ status: 'ok', value: -2, decimals: 0 });
+    expect(parseNumber('\u22122,5', true)).toEqual({ status: 'ok', value: -2.5, decimals: 1 });
+    expect(parseNumber('\u22122.5', false)).toEqual({ status: 'ok', value: -2.5, decimals: 1 });
+    expect(parseNumber('\u2212', false).status).toBe('non-numeric');
+    expect(parseNumber('1e\u22123', false).status).toBe('non-numeric');
+    expect(parseNumber('2\u22122', false).status).toBe('non-numeric');
+    expect(parseNumber('\u2212\u22122', false).status).toBe('non-numeric');
+    expect(parseNumber('\u2013' + '2', false).status).toBe('non-numeric');
+  });
 });

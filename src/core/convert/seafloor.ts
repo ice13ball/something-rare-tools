@@ -114,6 +114,8 @@ const SITE_DEPTH_NAME = [
   /^glebokosc (?:stanowiska|stacji|dna|wody)$/,
   /^(?:wassertiefe|stationstiefe|bodentiefe)$/,
   /^profondeur (?:du site|de la station|de l eau|du fond)$/,
+  // the NERC P01 code of the sea-floor depth below the sea surface, DECLARED in the header (a bare MBANZZZZ is not evidence)
+  /^sdn p01 mbanzzzz$/,
 ];
 
 /** True for a header that names the water depth of the site. `name` is the header without its unit. */

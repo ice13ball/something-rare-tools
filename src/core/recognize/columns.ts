@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Based on Abyssal Claims — © 2026 Michal Mazurowski — https://something-rare.com
+import { SAMPLE_CODE_NAME } from './sampleCodeNames';
 import type { ColumnProposal, ColumnRole, RawCell, RawRow, RawSheet, SheetMapping, TablePlan } from '../types';
 import { hemisphereLetter, parseCoordinate } from '../values/coords';
 import { cellsAreYearRanges, detectDayMonthOrder, isEpochPlaceholder, isPlausibleSerial, parseDate, parseTimeCell } from '../values/dates';
@@ -303,6 +304,8 @@ function nameCandidate(key: string, hdr?: NameHeader): Cand | undefined {
   if (/^(sampleid|samplecode|samplename|samplenumber|sampleno)$/.test(key)) {
     return { slot: 'sampleId', tier: 2.5, kind: 'sampleId', why: why('name-sample'), sampleNamed: true };
   }
+  // the whole headers /convert also knows ("Nr. der Probe", "Probennummer", ...): ONE shared list
+  if (SAMPLE_CODE_NAME.test(key)) return { slot: 'sampleId', tier: 1, kind: 'sampleId', why: why('name-sample') };
   return undefined;
 }
 

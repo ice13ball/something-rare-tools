@@ -8,6 +8,7 @@ import { dwcTermOf, isBlankCell, looksLikeDwcTerm, nameWithComment, proposeColum
 import type { ProposeContext } from '../recognize/columns';
 import { foldDiacritics, headerKey, isCanonicalKey } from '../recognize/vocab';
 import { CONVERTER_VARIABLES, conceptVariable, foldUnit, isAbundanceUnit, isDecibar } from './vocab';
+import { SAMPLE_CODE_NAME } from '../recognize/sampleCodeNames';
 import { isPercentUnit, verifiedConcept } from './nerc';
 import { hasCentralStatisticToken } from '../summaryLabels';
 import { isMeasurementWord, nameKind, notTaxonWord } from './measured';
@@ -72,9 +73,7 @@ function isSummaryHeader(rawName: string): boolean {
   const words = headerKey(name).split(' ').filter((w) => w !== '');
   return words.length > 0 && (SUMMARY_FIRST.has(words[0]) || words.some((w) => SUMMARY_ANYWHERE.has(w)));
 }
-// the sample code of a row: PANGAEA's "Sample label (Multinet number)" and "Sample code/label" (the bracket text after the name is cut off before the match)
-// (German whole headers: "Nr. der Probe", "Probennummer", "Proben-Nr.", "Probe Nr.", "Proben-ID"; /check's columns.ts is not changed for them)
-export const SAMPLE_CODE_NAME = /^(sample label|sample code|sample code label|sample name|sample id|sample number|nr der probe|probennummer|proben nr|probe nr|proben id|sampleid|samplecode|samplename|samplenumber|sampleno)$/;
+export { SAMPLE_CODE_NAME }; // the shared list of /check and /convert (recognize/sampleCodeNames.ts)
 // "Stage" and its translations: the life stage of the record (a long sheet)
 export const STAGE_NAME = /^(stage|life stage|lifestage|stadium|stadium rozwojowe|entwicklungsstadium|stade|stade de developpement)$/;
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Based on Abyssal Claims — © 2026 Michal Mazurowski — https://something-rare.com
 import { CITE, NVS_CODE_SHAPE, th } from './citations';
+import { DEPTH_SIGN_HINT } from './depthSign';
 import type { RuleSpec } from './spec';
 
 /** The two cited limits; ROW-SHIP-SPEED and ROW-SHIP-SPEED-PAIR share the first, so a message can never disagree with the check. */
@@ -149,7 +150,7 @@ const SHIP_DECLARED = {
  *   ROW-HEMISPHERE-UNPAIRED hemisphere  field = coordinate column, hemisphere = a hemisphere column whose start / end word disagrees with it (not applied; once per column)
  *   ROW-ZERO-COORD        (none)    lines = rows with latitude and longitude both 0
  *   ROW-NO-COORD          count       lines = rows with a blank latitude or longitude cell, count = how many
- *   ROW-DEPTH-MIN-MAX     (none)      value = "min > max" of the first row
+ *   ROW-DEPTH-MIN-MAX     signHint    value = "min > max" of the first row; signHint = yes when one of the pair is negative and the other is not (optional)
  *   ROW-DEPTH-RANGE       (none)      field = column, value = first value outside the range, lines = rows
  *   ROW-DATE-FUTURE       (none)      field = column, value = first date as written, lines = rows
  *   ROW-INVISIBLE-CHAR    chars       field = column, value = first value with the characters made visible, chars = "U+00A0 no-break space, ..."
@@ -894,6 +895,7 @@ export const ROW_RULES: readonly RuleSpec[] = [
     exportPolicy: 'block',
     params: [],
     citations: [CITE.obisDepthMinMax, CITE.obistoolsDepthMinMax],
+    plainIf: [DEPTH_SIGN_HINT],
     plain: {
       pl: `W wierszach {lines} głębokość minimalna jest większa od maksymalnej (np. {value}). Obie kolumny mogły zostać zamienione albo wpisane błędnie; popraw wartości.`,
       en: `In lines {lines} the minimum depth is greater than the maximum depth (e.g. {value}). The two columns may be swapped or mistyped; correct the values.`,

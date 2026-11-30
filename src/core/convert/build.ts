@@ -1577,6 +1577,8 @@ function verticalOf(row: RawRow, cols: Cols, decimalComma: boolean): Vertical | 
   // a sediment or porewater sheet: the depth in the sediment is the coordinate of the level (its water depth is the same for every level of a station); a unit that is not cm or m gives none
   const sfUnit = seafloorUnitOf(cols.seafloor?.unit);
   const seafloor = sfUnit === undefined ? undefined : read(cols.seafloor, 'seafloor', `${sfUnit}${cols.seafloor?.positive === 'up' ? 'asf' : 'bsf'}`);
+  // a sediment depth the converter refuses (an exponent: CONV-SEAFLOOR-VALUE) lends no text to an ID, and the row does not fall back to its water depth: it has no depth for the ID
+  if (seafloor !== undefined && sourceNumberText(row.cells[cols.seafloor!.index] ?? null, decimalComma, seafloor.value) === undefined) return undefined;
   return seafloor ?? read(cols.depthPlain ?? cols.depthMin ?? cols.depthMax, 'depth', 'm') ?? (isDecibar(cols.pressure?.unit) ? read(cols.pressure, 'pressure', 'dbar') : undefined);
 }
 
@@ -1732,6 +1734,8 @@ function readProfileSheet(sin: ConvertSheetInput, ctx: ProfileContext): void {
     if (positionStation && specs.station === undefined) positionStations.add(stationId);
     // the level's own code: the code column, or (only with the user's approval, and only without a code column) the depth in the sediment as written with its unit, else the depth as
     // written, else the pressure as written with "dbar"
+    // read before the ID is made, so a refused sediment depth (an exponent) is said even when its row gets no ID
+    const sf = seafloorOf.read(row);
     const vertical = codeColumn || !depthIds ? undefined : verticalOf(row, cols, dc);
     // the unit is part of the ID ("2m", "2dbar", "5cmbsf"): a depth-made code never equals a numeric sample code ("2") of a station prefixed with the same station
     // a station that was visited on more than one date: the date of the row is part of a depth-made ID (`<station>:<YYYY-MM-DD>:<depth>m`); a row with no date there has no ID
@@ -1788,7 +1792,6 @@ function readProfileSheet(sin: ConvertSheetInput, ctx: ProfileContext): void {
     }
 
     const depth = depthOf(row);
-    const sf = seafloorOf.read(row);
     if (sf !== undefined && depth.min === undefined && depth.max === undefined) noSiteDepth.add(fileName, sheet.name, cols.seafloor?.header ?? '', row.line);
     const date = m.datetime;
     // a level matched by the cast-free base sits under the BIOLOGY station (its own ID keeps the cast: two casts of one station stay two sets of levels)

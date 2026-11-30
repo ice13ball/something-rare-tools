@@ -832,7 +832,9 @@ function depthRules(ds: Dataset, sheet: string, rows: DataRow[], mixedSign: bool
   const swapped = rows.filter((r) => r.depthMin !== undefined && r.depthMax !== undefined && r.depthMin > r.depthMax);
   if (swapped.length > 0) {
     const f = swapped[0];
-    out.push(makeFinding('ROW-DEPTH-MIN-MAX', { file: ds.file, sheet, lines: swapped.map((r) => r.line), value: `${f.depthMin} > ${f.depthMax}` }));
+    // one of the pair negative, the other not: a missing or extra minus sign is likelier than a swap (the value is never changed)
+    const signHint = swapped.some((r) => (r.depthMax as number) < 0 && (r.depthMin as number) >= 0);
+    out.push(makeFinding('ROW-DEPTH-MIN-MAX', { file: ds.file, sheet, lines: swapped.map((r) => r.line), value: `${f.depthMin} > ${f.depthMax}`, ...(signHint ? { params: { signHint: 'yes' } } : {}) }));
   }
 
   // out of range: the bounds are metres, positive down. A column with an upward convention (elevation, negative values) is judged
