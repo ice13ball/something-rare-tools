@@ -35,4 +35,14 @@ describe('ROW-DEPTH-MIN-MAX sign hint', () => {
     const f = find(row('o1', '-5', '-10'));
     expect(renderPlain(f, 'en')).not.toMatch(/minus sign/i);
   });
+  it('the line plural: one line reads "In line 2", several "In lines"', () => {
+    const one = find(row('o1', '5', '10'), row('o2', '50', '10'));
+    expect(renderPlain(one, 'en')).toMatch(/^In line 3 /);
+    expect(renderPlain(one, 'pl')).toMatch(/^W wierszu 3 /);
+    expect(renderPlain(one, 'de')).toMatch(/^In Zeile 3 /);
+    expect(renderPlain(one, 'fr')).toMatch(/^À la ligne 3,/);
+    const two = find(row('o1', '50', '10'), row('o2', '60', '10'));
+    expect(renderPlain(two, 'en')).toMatch(/^In lines 2–3 /);
+    expect(renderPlain(two, 'fr')).toMatch(/^Aux lignes /);
+  });
 });
