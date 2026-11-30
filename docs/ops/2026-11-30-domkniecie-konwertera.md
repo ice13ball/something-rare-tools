@@ -52,14 +52,13 @@ Stan z `docs/ops/2026-11-23-zaleznosci-podatne.md`: na produkcji od 23.11 (00078
 3. Uprawnienie `delete_repo` na tokenie `gh`: **zdjęte** (sprawdzone `gh auth status` 30.11).
 4. P17 (znana nazwa kolumny wyłącza test arkusza obróconego): **czekać** na zgłoszenia użytkowników.
 5. P21 (tekst `ROW-DEPTH-MIN-MAX`): **zrobione**, punkt 2 wyżej.
-6. P22 (zmiana znaku długości w obrębie stanowiska, plik a07b): **propozycja przedstawiona**, czeka na odpowiedź — wykrywanie „lustrzanego odbicia” (lat, −lon) do 10 km od skupiska innych wierszy, mniejszość ≤ 20%, bez |lon| < 1° i |lon| > 175°; wdrożenie tylko gdy na zbiorze wzorcowym i korpusie VPS odpala się wyłącznie przy realnej zmianie znaku.
+6. P22 (zmiana znaku współrzędnej w obrębie stanowiska, plik a07b): **zrobić teraz** — zrobione, sekcja 8.
 7. Pełny przepływ „declare-first” (gałąź `1eec1b9`): **nie wznawiać**.
 8. Kroki 1–8 przeróbki rdzenia /convert: **zostawić** (krok 0 zrobiony).
 9. Test wydajności przy wdrożeniu: **przywrócony** (wdrożenie bez `SKIP_PERF`). Proponowanie pojedynczych słów (habitat, locality) jako terminów tylko w arkuszu Darwin Core: bez zmian.
 
 ## 6. Co zostaje i kto
 
-- P22: odpowiedź Michała na propozycję (pkt 5.6).
 - P17, P19, P20 (część), problemy 6 i 8 z audytu obcych danych: czekają na zgłoszenia użytkowników (decyzja 02.11, potwierdzona 30.11 dla P17).
 - Sprawdzenie „?C” w BioCheck przez IPT (handoff konwertera, etap 7): niewykonalne bez dostępu do IPT; bajty „°C” w archiwum są poprawnym UTF-8, to błąd wyświetlania BioCheck.
 - Kolumna jakości obok synonimu („O2 quality” przy „Oxygen”): nierozpoznana, ale nie cicha (trafia do kandydatów na takson); bez zmiany, bo nowe zgadywanie ról z nazw jest wykluczone decyzją 02.11.
@@ -70,3 +69,24 @@ Commit 69c436b. README miał jeden link do serwisu (linia 3, goły adres `https:
 `[tools.something-rare.com](https://tools.something-rare.com/?utm_source=github&utm_medium=readme&utm_campaign=tools-repo)`.
 Link do `https://something-rare.com` w README nie występuje; wzmianka „something-rare.com” w zastrzeżeniu o znaku towarowym nie jest linkiem
 i została bez zmian. Kod strony, CITATION.cff, .zenodo.json i odznaki DOI nietknięte.
+
+## 8. P22: reguła ROW-SIGN-MIRROR (decyzja Michała 30.11: „robimy teraz”)
+
+Commity 0fbeea0, fd2c07e (oraz ff6d702: `ROW-DEPTH-MIN-MAX` pisze „In line 2” przy jednym wierszu). Rewizja `abyssal-tools-00084-wzq`
+(wycofanie: `00083-qr2`), wdrożona z testem wydajności.
+
+Działanie (/check i /convert, ostrzeżenie; w /convert do zaakceptowania): kilka pozycji arkusza to lustrzane odbicie wielu innych w znaku jednej
+współrzędnej, a w ich pobliżu nie ma innych danych. Progi własne narzędzia: odbicie do 10 km od pozycji o przeciwnym znaku; mniejszość najwyżej
+1/3 wierszy obu grup, większość co najmniej 2 wiersze; brak innych pozycji tego samego znaku w promieniu 300 km; bez |długość| < 1° i > 175°,
+bez |szerokość| < 1°; mniejszość z ponad 2000 różnych pozycji pomijana. Wartości nigdy nie są zmieniane. Nie powtarza `ROW-STATION-MOVED`, gdy ta
+już wskazała znak.
+
+Regresja na VPS (251 plików prawdziwych danych w /check; /convert stare/nowe na 27 plikach): 0 awarii; reguła odpala w 5 zbiorach, każde trafienie
+przejrzane:
+- a07b (ISA, APEI6): 11 wierszy na +120.003 obok −120.025 — przypadek, o który chodziło;
+- ChEssBase: 4 wiersze na 16.9 N, 179.7 E obok 154 na 16.9 S, 179.7 E — realny błąd znaku szerokości w zbiorze;
+- a08 ROM (Ontario): 3 wiersze na −44.x, −79.x obok jezior Ontario na +44.x — realny nadmiarowy minus; 2 wiersze na (−7, 134) obok 32 na (7, 134)
+  — niepewne, oba miejsca istnieją (ostrzeżenie „sprawdź”, nie blokada);
+- Nuuk zooplankton: wiersze w stopniach i minutach bez znaku W obok wierszy dziesiętnych na −50.43 — realna niezgodność znaku.
+Zbiór wzorcowy 79/79 bez zmian; archiwa /convert identyczne (17/17). Na żywo (plik wymyślony w kształcie a07b): reguła odpala z tekstem
+„… the mirror image of 36 rows … probably a missing or extra minus sign … It is the sign of the longitude (W/E).”
