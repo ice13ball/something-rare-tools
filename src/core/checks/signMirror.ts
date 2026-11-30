@@ -101,7 +101,7 @@ const rowsOf = (ps: readonly P[]): number => ps.reduce((n, p) => n + p.rows.leng
 
 function listText(ps: readonly P[]): string {
   const sorted = [...ps].sort((a, b) => b.rows.length - a.rows.length || a.rows[0].line - b.rows[0].line);
-  const shown = sorted.slice(0, SHOWN).map((p) => `${text(p)} (${p.rows.length} ${p.rows.length === 1 ? 'row' : 'rows'})`);
+  const shown = sorted.slice(0, SHOWN).map((p) => `${text(p)} (×${p.rows.length})`);
   return shown.join('; ') + (sorted.length > SHOWN ? `; …+${sorted.length - SHOWN}` : '');
 }
 
