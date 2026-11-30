@@ -86,6 +86,7 @@ const BASELINE: Readonly<Record<string, 'block' | 'accept' | 'show'>> = {
   'ROW-STATION-MOVED': 'accept',
   'ROW-STATION-SPREAD': 'show',
   'ROW-STATION-SPREAD-FAR': 'accept',
+  'ROW-SIGN-MIRROR': 'accept',
   'ROW-ON-LAND-NEAR': 'show',
   'ROW-ON-LAND': 'show',
   'ROW-SHIP-SPEED': 'show',
@@ -302,7 +303,7 @@ describe('the export policy of every rule', () => {
   it('every rule has the policy it had before the lists moved', () => {
     const now = Object.fromEntries(RULES.map((r) => [r.id, policyOf({ ruleId: r.id, severity: r.severity })]));
     expect(now).toEqual(BASELINE);
-    expect(Object.keys(BASELINE).length).toBe(281);
+    expect(Object.keys(BASELINE).length).toBe(282);
   });
 
   it('the field of each rule definition is its baseline policy', () => {

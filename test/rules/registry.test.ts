@@ -79,6 +79,7 @@ const EXPECTED: Record<string, [Severity, string]> = {
   'ROW-STATION-MOVED': ['warning', 'B'],
   'ROW-STATION-SPREAD': ['info', 'B'],
   'ROW-STATION-SPREAD-FAR': ['warning', 'B'],
+  'ROW-SIGN-MIRROR': ['warning', 'B'],
   'ROW-ON-LAND': ['warning', 'B'],
   'ROW-ON-LAND-NEAR': ['info', 'B'],
   'ROW-SHIP-SPEED': ['warning', 'B'],
@@ -141,9 +142,9 @@ describe('rule table', () => {
   it('has exactly the planned ids, each once, with the planned severity and category', () => {
     const ids = RULES.map((r) => r.id);
     expect(new Set(ids).size).toBe(ids.length);
-    // the 125 rules of the checks, then the converter's CONV-* rules (registered at the reveal of /convert; their own table is test/convert/rules.test.ts)
-    expect(ids.filter((id) => !id.startsWith('CONV-')).length).toBe(125);
-    expect(ids.length).toBe(125 + CONVERT_RULES.length);
+    // the 126 rules of the checks, then the converter's CONV-* rules (registered at the reveal of /convert; their own table is test/convert/rules.test.ts)
+    expect(ids.filter((id) => !id.startsWith('CONV-')).length).toBe(126);
+    expect(ids.length).toBe(126 + CONVERT_RULES.length);
     expect([...ids.filter((id) => !id.startsWith('CONV-'))].sort()).toEqual(Object.keys(EXPECTED).sort());
     for (const r of RULES.filter((x) => !x.id.startsWith('CONV-'))) {
       expect([r.severity, r.category], r.id).toEqual(EXPECTED[r.id]);

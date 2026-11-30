@@ -8,6 +8,7 @@ import { INPUT_RULES } from './input';
 import { LICENCE_RULES } from './licence';
 import { METADATA_RULES } from './metadata';
 import { ROW_RULES } from './rows';
+import { SIGN_MIRROR_RULES } from './signMirror';
 import { GENERIC_PARAMS } from './spec';
 import type { RuleSpec } from './spec';
 
@@ -19,6 +20,7 @@ const SPECS: readonly RuleSpec[] = [
   ...LICENCE_RULES,
   ...METADATA_RULES,
   ...ROW_RULES,
+  ...SIGN_MIRROR_RULES,
   ...DWC_RULES,
   ...CROSSFILE_RULES,
   ...CHEMISTRY_RULES,

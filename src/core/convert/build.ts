@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Based on Abyssal Claims — © 2026 Michal Mazurowski — https://something-rare.com
 import { checkStationRows } from '../checks/rows';
+import { checkSignMirror } from '../checks/signMirror';
 import { columnOrder, dateFormattedAt, isEpochPlaceholder, looksLikeUnreadDate, parseDate } from '../values/dates';
 import type { DeclaredOrder, TwoDigitOrder } from '../values/dates';
 import { dateOrderRead, onceDateOrder } from './dateOrder';
@@ -1093,7 +1094,8 @@ function stationFindingsOf(sheets: readonly StationSheet[], farIds: ReadonlySet<
   const out: Finding[] = [];
   const said = new Set<string>();
   for (const sh of sheets) {
-    for (const f of checkStationRows(sh.file, sh.sheet, sh.rows)) {
+    const own = checkStationRows(sh.file, sh.sheet, sh.rows);
+    for (const f of [...own, ...checkSignMirror(sh.file, sh.sheet, sh.rows, own)]) {
       out.push(f);
       said.add(`${f.ruleId}\u0000${f.value ?? ''}\u0000${sh.file}\u0000${sh.sheet}`);
     }

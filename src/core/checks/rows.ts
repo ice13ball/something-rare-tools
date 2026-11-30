@@ -9,6 +9,7 @@ import { badHeaderCodes } from '../recognize/headerCodes';
 import { statisticOfName } from '../recognize/headerWords';
 import { canonicalFromKey, headerKey } from '../recognize/vocab';
 import { makeFinding, threshold } from '../rules/registryCheck';
+import { checkSignMirror } from './signMirror';
 import { earliestUtcDayOf, utcDayOf } from '../values/dates';
 import { isMissingValueCode } from '../values/numbers';
 import type { ColumnRole, DataRow, Dataset, Finding, RawCell, Variable } from '../types';
@@ -914,6 +915,7 @@ export function checkRows(ds: Dataset, ctx: RowContext = {}): Finding[] {
     positionRules(ds, sheet, rows, out);
     noCoord(ds, sheet, rows, out);
     stationMoved(ds, sheet, rows, out, ctx.codesAreValues === true ? undefined : { land: ctx.land });
+    pushAll(out, checkSignMirror(ds.file, sheet, rows, out));
     if (ctx.land) onLand(ds, sheet, rows, ctx.land, out);
     const mixedSign = depthMixedSign(ds, sheet, rows, ctx.codesAreValues === true, out);
     if (mixedSign) mixed.add(sheet);

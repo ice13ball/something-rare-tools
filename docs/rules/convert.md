@@ -7,7 +7,7 @@ Regenerate with `UPDATE_RULES_DOC=1 npx vitest run test/rules/rules-docs-per-too
 
 The list is the rules the tool can raise, found by a static scan of its code, so a few may never fire in practice. Severity is error, warning or info. Every number a rule compares against is listed with its source. Each rule has four short parts: what it checks, when it fires, an invented example, and what the person can do.
 
-215 rules.
+216 rules.
 
 ## IN-LAYOUT-UNSUPPORTED — The table is laid out in a way the tool cannot read as one header row and one row per sample, so it was not read
 
@@ -670,6 +670,18 @@ Severity: warning · Export policy: show
 **Example.** A station called Sao Joao appears as the damaged form of Sao Joao with accents, two odd characters in place of each accented letter. The cell is reported.
 
 **What you can do.** Save the source again as UTF-8 and correct the damaged text. In /convert this finding is only shown.
+
+## ROW-SIGN-MIRROR — A few positions of a sheet are the mirror image of many others in the sign of the longitude or of the latitude, and nothing else of the sheet lies near them
+
+Severity: warning · Export policy: accept
+
+**What it checks.** A few positions of a sheet are the mirror image of many others in the sign of the longitude or of the latitude, and nothing else of the sheet lies near them. That is the mark of a minus sign that was lost or added in some rows, found without a station name.
+
+**When it fires.** Per sheet and per axis, on the rows with a position. A position is a candidate when its mirror (longitude: the same latitude and the opposite longitude; latitude: the opposite latitude and the same longitude) lies within 10 km of another position of the opposite sign. Longitude is looked at only between 1 and 175 degrees from the prime meridian, where both signs are real near 0 and 180; latitude from 1 degree. Close candidates are reported when no other position of the same sign lies within 300 km (a regular grid at plus and minus 30 degrees stays silent), they hold at most one third of the rows of both groups, and the mirrored group has at least two rows. 300 km, 10 km and one third are limits of this tool. Lines ROW-STATION-MOVED already explains by a sign are not repeated. No value is changed.
+
+**Example.** A sheet without a station column has 36 rows at 19.47 N 120.03 W and 11 rows at 19.47 N 120.00 E. The 11 rows are reported as the mirror image of the 36.
+
+**What you can do.** Check the sign in the source and correct those rows, or leave them if both places are real. In /convert this finding does not block the export, but it needs your acceptance, one tick for the rule.
 
 ## DWC-TERM-MISSING — A Darwin Core table has no column for a term that OBIS requires
 
