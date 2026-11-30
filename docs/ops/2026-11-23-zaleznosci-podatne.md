@@ -11,4 +11,5 @@ Repozytorium ma jeden ekosystem: npm (`package-lock.json`). Nie ma plików Pytho
 
 Po zmianie `npm audit` pokazuje 0 podatności. Nic nie zostaje otwarte.
 Sprawdzenie: pełny `npm test` (typecheck + 9517 testów, w tym zbiór wzorcowy) i `npm run build` przechodzą.
-Wdrożenie: tylko po zgodzie Michała. Zmiana wpływa na produkcję tylko przez body-parser w serwerze express.
+Wdrożenie: na produkcji od 23.11.2026, rewizja abyssal-tools-00078-hvw (commit e5ecf60). Zmiana wpływa na produkcję tylko przez body-parser w serwerze express.
+Stan 30.11.2026: `npm audit` na main f6b7905 nadal pokazuje 0 podatności. Nic nie zostaje otwarte.
