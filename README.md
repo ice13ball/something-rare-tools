@@ -1,6 +1,6 @@
 # Abyssal Claims Tools
 
-Browser-first tools for marine datasets, served at https://tools.something-rare.com: a data check,
+Browser-first tools for marine datasets, served at [tools.something-rare.com](https://tools.something-rare.com/?utm_source=github&utm_medium=readme&utm_campaign=tools-repo): a data check,
 a licence check, a collection review and a spreadsheet to Darwin Core Archive converter. Drop CSV/Excel
 files (or point at a public record); the tools propose a column mapping, run declarative rules that cite
 the published source of each threshold that has one (the limits that are the tool's own choices are listed in [`docs/APPS.md`](docs/APPS.md), section 3.5), show a plain-language report and a map, and export a clean CSV, GeoJSON,
