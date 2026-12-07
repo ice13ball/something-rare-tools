@@ -65,6 +65,32 @@ export function noDataFile(label: string, names: string[]): Finding {
   return makeFinding('IN-NO-DATA-FILE', { file: label, params: { files } });
 }
 
+/**
+ * Gridded / array formats that hold data the tool does not read (NetCDF, HDF, GRIB, Zarr). A THREDDS/Hyrax download link may end in
+ * ".file" after the real extension (3902108_meta.nc.file).
+ */
+const ARRAY_FORMAT = /\.(nc|nc4|netcdf|cdf|h5|hdf|hdf5|he5|grib|grib2|grb|grb2|zarr)(\.file)?$/i;
+
+export function isArrayFormat(name: string): boolean {
+  return ARRAY_FORMAT.test(name);
+}
+
+/** IN-DATA-FORMAT-NOT-READ: the record's data are only in formats the tool does not read (NetCDF, OPeNDAP); names as in noDataFile. */
+export function dataFormatNotRead(label: string, names: string[]): Finding {
+  const shown = names.slice(0, MAX_NAMES).join(', ');
+  const files = names.length > MAX_NAMES ? `${shown}, … (+${names.length - MAX_NAMES})` : shown;
+  return makeFinding('IN-DATA-FORMAT-NOT-READ', { file: label, params: { files } });
+}
+
+/**
+ * The finding for a record with no table the tool reads: when some of its files are in an array format (NetCDF ...), the data exist
+ * but are not read (IN-DATA-FORMAT-NOT-READ, naming those files); otherwise IN-NO-DATA-FILE naming every file.
+ */
+export function noTableFinding(label: string, names: string[], unreadData: string[] = []): Finding {
+  const arrays = [...unreadData, ...names.filter((n) => isArrayFormat(n))];
+  return arrays.length > 0 ? dataFormatNotRead(label, arrays) : noDataFile(label, names);
+}
+
 export function hostNotAllowed(label: string, url: string): Finding {
   return makeFinding('IN-HOST-NOT-ALLOWED', { file: label, params: { host: hostOf(url) } });
 }

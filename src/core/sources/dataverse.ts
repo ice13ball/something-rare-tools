@@ -7,7 +7,7 @@ import { dataverseName, isDataverseHost, LINKED_FILE_MAX_BYTES } from '../../../
 import { doiOfPersistentId, parseDataverseVersion, type DataverseFile } from '../metadata/dataverse';
 import { makeFinding } from '../rules/registryCheck';
 import type { Finding, LoadedRecord, MetadataRecord } from '../types';
-import { attempt, decodeUtf8, extensionOf, hostNotAllowed, inaccessible, isDataFile, isReadme, noDataFile, ok2xx } from './common';
+import { attempt, decodeUtf8, extensionOf, hostNotAllowed, inaccessible, isDataFile, isReadme, noTableFinding, ok2xx } from './common';
 import { lookupDatacite } from './datacite';
 import type { Fetcher, FetchResult } from './fetcher';
 
@@ -98,8 +98,9 @@ export async function loadDataverse(host: string, pid: string, fetcher: Fetcher,
     else toRead.push(f);
   }
   out.files = toRead.map((f) => ({ name: f.name, url: f.url }));
-  // No table at all: one error naming every file (IN-NO-DATA-FILE) says it; the held-back notes above stay.
-  if (readable.length === 0) out.findings.push(noDataFile(label, read.files.map((f) => f.name)));
+  // No table at all: one error naming every file (IN-NO-DATA-FILE) says it, or, when files in an array format (NetCDF ...) hold the
+  // data, IN-DATA-FORMAT-NOT-READ names those; the held-back notes above stay.
+  if (readable.length === 0) out.findings.push(noTableFinding(label, read.files.map((f) => f.name)));
   else if (notRead.length > 0) out.findings.push(makeFinding('IN-FILES-NOT-READ', { file: label, params: { files: listOf(notRead) } }));
 
   const original = toRead.filter((f) => f.form === 'original').map((f) => f.name);

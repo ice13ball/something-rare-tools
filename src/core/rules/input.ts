@@ -8,6 +8,7 @@ import type { RuleSpec } from './spec';
  * Generic fields always available to templates: file, sheet, lines, field, value.
  * Declared params per rule (the checks MUST pass exactly these):
  *   IN-NO-DATA-FILE         files    names of the files found in the record, comma-separated
+ *   IN-DATA-FORMAT-NOT-READ files    data files or services of the record in a format not read (NetCDF, OPeNDAP ...), comma-separated
  *   IN-RECORD-INACCESSIBLE  status, host     HTTP status (number) and host of the record
  *   IN-HOST-NOT-ALLOWED     host
  *   IN-FETCH-BLOCKED        host
@@ -57,6 +58,20 @@ export const INPUT_RULES: readonly RuleSpec[] = [
       fr: `Cette notice ne contient aucun fichier de données, seulement d'autres fichiers (par ex. des PDF). Ajoutez le tableau en CSV ou Excel, ou déposez votre propre fichier ici.`,
     },
     technical: `{file}: no data file (csv, tsv, txt, tab, xlsx, xls, ods) among the record files: {files}.`,
+  },
+  {
+    id: 'IN-DATA-FORMAT-NOT-READ',
+    category: 'input',
+    severity: 'warning',
+    exportPolicy: 'show',
+    params: ['files'],
+    plain: {
+      pl: `Dane tego rekordu są w formacie, którego narzędzie nie czyta (np. NetCDF albo usługa OPeNDAP): {files}. Nie sprawdzono żadnych danych, tylko opis rekordu. Aby sprawdzić dane, zapisz tabelę jako CSV albo Excel i przeciągnij ją tutaj.`,
+      en: `The data of this record are in a format the tool does not read (such as NetCDF or an OPeNDAP service): {files}. No data were checked, only the description of the record. To check the data, save the table as CSV or Excel and drop it here.`,
+      de: `Die Daten dieses Eintrags liegen in einem Format vor, das das Werkzeug nicht liest (z. B. NetCDF oder ein OPeNDAP-Dienst): {files}. Es wurden keine Daten geprüft, nur die Beschreibung des Eintrags. Um die Daten zu prüfen, speichern Sie die Tabelle als CSV oder Excel und ziehen Sie sie hierher.`,
+      fr: `Les données de cette notice sont dans un format que l'outil ne lit pas (par ex. NetCDF ou un service OPeNDAP) : {files}. Aucune donnée n'a été vérifiée, seulement la description de la notice. Pour vérifier les données, enregistrez le tableau en CSV ou Excel et déposez-le ici.`,
+    },
+    technical: `{file}: data only in formats not read (NetCDF, OPeNDAP ...): {files}; no data file checked.`,
   },
   {
     id: 'IN-RECORD-INACCESSIBLE',

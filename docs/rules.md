@@ -8,6 +8,7 @@ Each row ends with an invisible anchor named after the rule id: the ⓘ explanat
 | id | severity | export (/convert) | category | thresholds | citations |
 |---|---|---|---|---|---|
 | IN-NO-DATA-FILE | error | block | input | — | —<a id="IN-NO-DATA-FILE"></a> |
+| IN-DATA-FORMAT-NOT-READ | warning | show | input | — | —<a id="IN-DATA-FORMAT-NOT-READ"></a> |
 | IN-RECORD-INACCESSIBLE | error | block | input | — | —<a id="IN-RECORD-INACCESSIBLE"></a> |
 | IN-HOST-NOT-ALLOWED | warning | show | input | — | —<a id="IN-HOST-NOT-ALLOWED"></a> |
 | IN-FETCH-BLOCKED | warning | show | input | — | —<a id="IN-FETCH-BLOCKED"></a> |

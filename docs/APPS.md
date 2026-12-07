@@ -675,7 +675,10 @@ ods`, `DATA_EXTENSIONS`) and are not a README (`isDataFile`, `sources/common.ts`
 record, files the tool cannot read but that may hold data (a zip, NetCDF, SPSS) are named in one
 finding (`IN-FILES-NOT-READ`, raised in `sources/dataverse.ts`) so a report never reads as if the
 whole dataset was checked; files dropped by the visitor that are not tables are listed on the
-confirm step as "not read".
+confirm step as "not read". A record (GeoNetwork, Zenodo, Dataverse) with no table at all whose data are in an array format (a
+NetCDF, HDF, GRIB or Zarr file, also `.nc.file` from THREDDS/Hyrax, or a GeoNetwork link to an OPeNDAP service) gets the
+warning `IN-DATA-FORMAT-NOT-READ` naming them, not the error `IN-NO-DATA-FILE` ("only other files such as PDFs");
+nothing is downloaded from them (`noTableFinding`, `sources/common.ts`).
 
 **Two download modes** (`browserFetcher` and `serverFetcher`, `sources/fetcher.ts`). Both refuse
 a host that is not in `DATA_HOSTS` (`config/hosts.ts`: exact host names, https only, no

@@ -118,14 +118,15 @@ describe('loadRecord — GeoNetwork data links', () => {
 describe('loadRecord — Zenodo', () => {
   const Z = (id: string) => `https://zenodo.org/api/records/${id}`;
 
-  it('a record with only a PDF (and a NetCDF) -> IN-NO-DATA-FILE listing the file names', async () => {
+  it('a record with a PDF and a NetCDF -> IN-DATA-FORMAT-NOT-READ naming the NetCDF (the data exist, in a format not read)', async () => {
     const f = new MapFetcher({ [Z('2000002')]: { body: fixture('sources-zenodo-pdf.json') } });
     const rec = await loadRecord({ kind: 'zenodo', id: '2000002' }, f);
     expect(rec.kind).toBe('zenodo');
     expect(rec.files).toEqual([]);
-    const fnd = rec.findings.find((x) => x.ruleId === 'IN-NO-DATA-FILE')!;
-    expect(fnd.severity).toBe('error');
-    expect(fnd.params).toEqual({ files: 'report.pdf, grid.nc' });
+    expect(ids(rec)).not.toContain('IN-NO-DATA-FILE');
+    const fnd = rec.findings.find((x) => x.ruleId === 'IN-DATA-FORMAT-NOT-READ')!;
+    expect(fnd.severity).toBe('warning');
+    expect(fnd.params).toEqual({ files: 'grid.nc' });
     expect(fnd.file).toBe(rec.label);
   });
 

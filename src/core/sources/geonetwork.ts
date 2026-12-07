@@ -2,7 +2,7 @@
 // Based on Abyssal Claims — © 2026 Michal Mazurowski — https://something-rare.com
 import { parseIsoRecord } from '../metadata/iso19115-3';
 import type { Finding, LoadedRecord, MetadataRecord } from '../types';
-import { allowed, decodeUtf8, hasDataExtension, hostNotAllowed, inaccessible, noDataFile, ok2xx, attempt } from './common';
+import { allowed, decodeUtf8, hasDataExtension, hostNotAllowed, inaccessible, isArrayFormat, noTableFinding, ok2xx, attempt } from './common';
 import { hostOf, type Fetcher } from './fetcher';
 import { pushAll } from '../util/arrays';
 
@@ -40,14 +40,43 @@ function dataLink(link: { url: string; protocol?: string }): URL | undefined {
   return undefined;
 }
 
-function dataFiles(links: MetadataRecord['distributionLinks'], label: string): { files: LoadedRecord['files']; findings: Finding[] } {
+/**
+ * A link to data the tool does not read: a NetCDF/HDF/GRIB file (also ".nc.file" from THREDDS/Hyrax) or an OPeNDAP service, by its
+ * extension, its protocol (WWW:DOWNLOAD:NetCDF, ...--opendap) or an /opendap/ path. Returns the name to show; nothing is downloaded.
+ */
+function unreadDataName(link: { url: string; protocol?: string }): string | undefined {
+  let u: URL;
+  try {
+    u = new URL(link.url.trim());
+  } catch {
+    return undefined;
+  }
+  const protocol = link.protocol ?? '';
+  const segments = u.pathname.split('/').filter(Boolean);
+  const last = segments[segments.length - 1] ?? '';
+  if (isArrayFormat(last) || (/netcdf|hdf|grib/i.test(protocol) && last !== '')) return last.replace(/\.file$/i, '');
+  if (/opendap/i.test(protocol) || /\/opendap\//i.test(u.pathname)) {
+    // A dataset (ctd_01.nc.das -> ctd_01.nc) or, for a directory listing (contents.html, catalog.html), the directory.
+    const dataset = last.replace(OPENDAP_SERVICE, '');
+    const name = dataset === '' || /^(contents|catalog)$/i.test(dataset) ? segments[segments.length - 2] : dataset;
+    return `${name ?? u.hostname} (OPeNDAP)`;
+  }
+  return undefined;
+}
+
+function dataFiles(links: MetadataRecord['distributionLinks'], label: string): { files: LoadedRecord['files']; findings: Finding[]; unread: string[] } {
   const files: LoadedRecord['files'] = [];
   const findings: Finding[] = [];
+  const unread: string[] = [];
   const seenUrls = new Set<string>();
   const seenHosts = new Set<string>();
   for (const link of links) {
     const u = dataLink(link);
-    if (!u) continue;
+    if (!u) {
+      const name = link.protocol?.toUpperCase() === 'DOI' ? undefined : unreadDataName(link);
+      if (name !== undefined && !unread.includes(name)) unread.push(name);
+      continue;
+    }
     const url = u.href;
     if (seenUrls.has(url)) continue;
     seenUrls.add(url);
@@ -61,7 +90,7 @@ function dataFiles(links: MetadataRecord['distributionLinks'], label: string): {
     }
     files.push({ name: fileNameOf(u), url });
   }
-  return { files, findings };
+  return { files, findings, unread };
 }
 
 /**
@@ -85,9 +114,11 @@ export async function loadGeoNetwork(host: string, uuid: string, fetcher: Fetche
     return { ...out, findings: [inaccessible(label, r.ok.status, host, 'response is not an ISO 19139 or 19115-3 record (sign-in page?)')] };
   }
   out.metadata = known ? [iso, known] : [iso];
-  const { files, findings } = dataFiles(iso.distributionLinks, label);
+  const { files, findings, unread } = dataFiles(iso.distributionLinks, label);
   out.files = files;
   pushAll(out.findings, findings);
-  if (files.length === 0 && findings.length === 0) out.findings.push(noDataFile(label, []));
+  // No table read: data only in NetCDF / OPeNDAP is said as such (IN-DATA-FORMAT-NOT-READ), never as "only PDFs" (IN-NO-DATA-FILE).
+  // A record that also has a table says nothing more: its OPeNDAP form is usually the same data.
+  if (files.length === 0 && (findings.length === 0 || unread.length > 0)) out.findings.push(noTableFinding(label, [], unread));
   return out;
 }

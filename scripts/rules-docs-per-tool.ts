@@ -62,6 +62,7 @@ export const EXCLUDED: Record<Tool, Readonly<Record<string, string>>> = {
     ...Object.fromEntries(
       [
         'IN-NO-DATA-FILE',
+        'IN-DATA-FORMAT-NOT-READ',
         'IN-RECORD-INACCESSIBLE',
         'IN-HOST-NOT-ALLOWED',
         'IN-FETCH-BLOCKED',

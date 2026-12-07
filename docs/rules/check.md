@@ -7,7 +7,7 @@ Regenerate with `UPDATE_RULES_DOC=1 npx vitest run test/rules/rules-docs-per-too
 
 The list is the rules the tool can raise, found by a static scan of its code, so a few may never fire in practice. Severity is error, warning or info. Every number a rule compares against is listed with its source. Each rule has four short parts: what it checks, when it fires, an invented example, and what the person can do.
 
-125 rules.
+126 rules.
 
 ## IN-NO-DATA-FILE — A record that was opened holds no file the tool can read as a data table, only other files such as PDFs, images or text documents
 
@@ -15,11 +15,23 @@ Severity: error
 
 **What it checks.** A record that was opened holds no file the tool can read as a data table, only other files such as PDFs, images or text documents. Nothing in it can be checked.
 
-**When it fires.** When a record from any source (Dataverse, Zenodo, GeoNetwork or a plain link) was read and none of its files is a table in a format the tool reads: csv, tsv, txt, tab, xlsx, xls or ods. The finding lists the names of the files that were found; at most ten names are listed, and only for Dataverse and Zenodo records (for a GeoNetwork record or a DOI with no known repository the list is empty). A README is not counted as a table. A Dataverse record whose only table is held back or too large gets the finding of that file instead.
+**When it fires.** When a record from any source (Dataverse, Zenodo, GeoNetwork or a plain link) was read and none of its files is a table in a format the tool reads: csv, tsv, txt, tab, xlsx, xls or ods and none is in an array format such as NetCDF (that case is IN-DATA-FORMAT-NOT-READ). The finding lists the names of the files that were found; at most ten names are listed, and only for Dataverse and Zenodo records (for a GeoNetwork record or a DOI with no known repository the list is empty). A README is not counted as a table. A Dataverse record whose only table is held back or too large gets the finding of that file instead.
 
 **Example.** A record lists report.pdf, map.png and notes.docx and no table; the finding names all three.
 
 **What you can do.** Add the table itself as CSV or Excel to the tool, or open the record and download the data file first. If the deposit has no table at all, there is nothing for this tool to check. In /convert this finding blocks the export.
+
+## IN-DATA-FORMAT-NOT-READ — A record that was opened holds its data only in a format the tool does not read, such as NetCDF, HDF or GRIB files or an OPeNDAP service
+
+Severity: warning
+
+**What it checks.** A record that was opened holds its data only in a format the tool does not read, such as NetCDF, HDF or GRIB files or an OPeNDAP service. The data exist, but none of them were checked; only the description of the record was.
+
+**When it fires.** When a record from GeoNetwork, Zenodo or Dataverse has no table the tool reads (csv, tsv, txt, tab, xlsx, xls or ods) and at least one of its files or links is in an array format: a name ending in .nc, .nc4, .cdf, .h5, .hdf, .grib, .zarr and the like (also with ".file" after it, as a THREDDS or Hyrax download gives it), a GeoNetwork link whose protocol names NetCDF, HDF or GRIB, or a GeoNetwork link to an OPeNDAP service. The finding names those files and services, at most ten. Nothing is downloaded from them. A record whose files are only documents, pictures or other files gets IN-NO-DATA-FILE instead.
+
+**Example.** A GeoNetwork record links an OPeNDAP directory of a float and a file 3902108_meta.nc; the finding names "3902108 (OPeNDAP)" and "3902108_meta.nc".
+
+**What you can do.** To check the data, export the table from the NetCDF file or the OPeNDAP service as CSV or Excel and drop it into the tool. The description of the record (licence, extent and the like) is checked as usual.
 
 ## IN-RECORD-INACCESSIBLE — The record behind a link could not be opened, so its metadata and files were not read
 
